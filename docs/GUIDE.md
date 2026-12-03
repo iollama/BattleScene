@@ -58,6 +58,17 @@ In **Displays**, add or edit a named display and pick its layout. For example, u
 
 To share the meetup with spectators, edit the intended display, check **Spectator view**, and save. Use **Copy link** on that row to share it; on the venue screen itself, use **Open display**, which shows the same view and refreshes faster. The same public link follows the current designation. When no display is designated, it opens Ringmaster view.
 
+### Show the battle on a video stream
+
+**Streaming view** is a thin bar with both robots and the countdown, made to sit on top of your camera in OBS or similar software.
+
+1. Publish the meetup. Display links don't work for a draft.
+2. In **Displays**, select **Add display**, choose the **Streaming view** layout and the weight class you are streaming, and save. Leave **Spectator view** unchecked.
+3. Select **Copy link** on the new display.
+4. In OBS, add a **Browser** source, paste the link, and set the width to 1050 and the height to 112 (for a 1920 × 1080 stream). Place it above the camera in the source list and drag it to the top of the picture.
+
+The bar follows its arena: the next battle, a last call, then the battle and its clock. It disappears while the arena is inactive and when the class is finished. A small amber dot on the bar means the connection was lost and you are seeing the last update. If you stream several arenas, add one display for each.
+
 Use **Displays** to set spectator branding and QR actions.
 
 ## Display language

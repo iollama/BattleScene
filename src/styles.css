@@ -540,6 +540,41 @@ input::placeholder, textarea::placeholder { color: #75849a; }
 /* Hebrew has no capitals, and the wide tracking of the uppercase HUD labels pulls its words apart. The brand keeps its look. */
 .spectator:lang(he) :not(.brand, .brand *) { letter-spacing: 0; }
 
+/* Streaming view (src/StreamBar.jsx): a thin bar laid over a video stream. Everything is sized from --bar, its height, which follows
+   the width of the browser source (or its height, if that is shorter). --w is 1% of the width. */
+html.see-through, .see-through body { background: none; }
+.see-through body { min-width: 0; overflow: hidden; }
+.spectator.spectator-stream { min-height: 0; background: none; --w: 1vw; --bar: min(10.6vw, 100vh); }
+.spectator-stream.spectator-preview { container-type: inline-size; }
+.spectator-preview > :is(.stream-bar, .stream-clear) { --w: 1cqi; --bar: 10.6cqi; }
+.stream-bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; height: var(--bar);
+  overflow: hidden; background: linear-gradient(var(--theme-panel) 0 0), var(--theme-background); }
+.stream-side { display: flex; align-items: center; gap: calc(var(--bar) * .14); min-width: 0; }
+.stream-side:last-of-type { flex-direction: row-reverse; text-align: end; }
+.stream-side .robot-photo { --photo: var(--bar); border-width: 0; }
+.stream-text { flex: 1; min-width: 0; display: grid; gap: calc(var(--bar) * .04); }
+.stream-text > * { text-align: -webkit-match-parent; text-align: match-parent; }
+/* A name shrinks to fit one line (.66em is about one wide capital), and past the smallest size it wraps to a second. */
+.stream-text strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  font: 800 clamp(var(--bar) * .2, var(--w) * 27 / (var(--letters) * .66), var(--bar) * .34)/1.05 var(--display-font); text-transform: uppercase; }
+.stream-text span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-weight: 600; font-size: calc(var(--bar) * .19); line-height: 1.15; }
+.stream-center { position: relative; align-self: stretch; display: grid; align-content: center; justify-items: center; min-width: calc(var(--bar) * 1.7);
+  padding-inline: calc(var(--bar) * .12); text-align: center; }
+.stream-label, .stream-center .timer-state { margin: 0; color: var(--muted); font: 700 calc(var(--bar) * .15)/1.2 var(--display-font); letter-spacing: .1em; text-transform: uppercase; }
+.stream-center .countdown { color: var(--theme-text); font-size: calc(var(--bar) * .5); }
+.stream-center .paused .timer-state { color: var(--warn); }
+.stream-center .expired :is(.countdown, .timer-state) { color: var(--danger); }
+.stream-versus { color: var(--accent); font: 700 calc(var(--bar) * .34)/1.1 var(--display-font); text-transform: uppercase; }
+.timer-line { position: absolute; inset-inline: 0; inset-block-end: 0; height: calc(var(--bar) * .05); background: var(--line); }
+.timer-line::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--left) * 100%); background: var(--accent); transition: width .25s linear; }
+.paused .timer-line::after { background: var(--warn); }
+.stream-call :is(.stream-label, .running .countdown) { color: var(--warn); }
+.stream-call .timer-line::after { background: var(--warn); }
+.stream-message { grid-column: 1 / -1; text-align: center; font: 700 calc(var(--bar) * .3)/1 var(--display-font); text-transform: uppercase; }
+.stream-stale { position: absolute; inset-block-start: calc(var(--bar) * .08); inset-inline-start: calc(50% - var(--bar) * .78); width: calc(var(--bar) * .1); aspect-ratio: 1;
+  border-radius: 50%; background: var(--warn); }
+.stream-clear { padding: 14px; color: var(--muted); text-align: center; }
+
 /* Shared tooltip (src/Tooltip.jsx): a manual popover so it shows above modal dialogs. */
 .tooltip { position: fixed; display: none; inset: auto; margin: 0; z-index: 1000; max-width: 260px; padding: 6px 9px;
   border: 1px solid var(--line-hi); border-left: 2px solid var(--accent); background: var(--surface-hi); color: var(--text);

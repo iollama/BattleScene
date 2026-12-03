@@ -9,6 +9,7 @@ import { LanguageProvider, useT } from './i18n.jsx';
 import { ArenaDetails, WeightTabs } from './Tournament.jsx';
 import Ringmaster from './Ringmaster.jsx';
 import { SpectatorLadders } from './SpectatorLadders.jsx';
+import StreamBar, { useSeeThrough } from './StreamBar.jsx';
 import { RobotPhoto, usePreload, Weapon } from './RobotPhoto.jsx';
 import { api, BracketBoard, Countdown, Credit, Empty, findMatch, findRobot, matchup, Placements, QRAction, Standings, watchLink, wordFit } from './ui.jsx';
 
@@ -92,11 +93,17 @@ function SpectatorPage({ meetup, language, view = '', item = '', preview = false
   const style = { '--theme-accent': theme.accent, '--theme-background': theme.background,
     '--theme-text': theme.tone === 'dark' ? '#15181a' : '#f5f6f7',
     '--theme-panel': theme.tone === 'dark' ? 'rgb(255 255 255 / 87%)' : 'rgb(24 32 42 / 92%)' };
-  const missing = (view === 'screen' && !screen) || (['arena', 'battle'].includes(layout) && !selected);
+  const missing = (view === 'screen' && !screen) || (['arena', 'battle', 'stream'].includes(layout) && !selected);
   const inactiveArena = ['arena', 'battle'].includes(layout) && selected && !isArenaActive(selected);
   // Fetch the photos of the robots in each arena's current and next battle before they are needed on screen.
   usePreload(meetup.divisions.flatMap(entry => [entry.current, entry.next].flatMap(key => findMatch(entry, key)?.entrants ?? []))
     .map(robotId => meetup.divisions.flatMap(entry => entry.robots).find(robot => robot.id === robotId)?.photo));
+  useSeeThrough(layout === 'stream' && !preview);
+  // Only the bar: no header, QR code, or credit over the streamed video.
+  if (layout === 'stream') return <div className={'spectator spectator-stream ' + (preview ? 'spectator-preview ' : '') + 'tone-' + theme.tone}
+    style={style} data-layout={layout} lang={language} dir={direction(language)}>
+    <StreamBar division={selected} missing={missing} stale={stale} preview={preview} />
+  </div>;
   return <div className={'spectator ' + (isVenue ? 'venue ' : '') + (preview ? 'spectator-preview ' : '') + 'tone-' + theme.tone}
     style={style} data-layout={layout} lang={language} dir={direction(language)}>
     <div className="spectator-wrap">
@@ -142,7 +149,7 @@ export default function Spectator({ id, view, item }) {
   const [stale, setStale] = useState(false);
   // Venue screens open display and in-battle links, so they refresh fast. Phones use the public link
   // and other spectator views, which refresh slower to keep CDN traffic down.
-  const interval = view === 'screen' || view === 'battle' ? 2000 : 5000;
+  const interval = ['screen', 'battle', 'stream'].includes(view) ? 2000 : 5000;
   useEffect(() => {
     let active = true;
     let reading = false;
@@ -185,6 +192,10 @@ export default function Spectator({ id, view, item }) {
       document.removeEventListener('visibilitychange', begin);
     };
   }, [id, interval]);
+  // OBS adds window.obsstudio to its browser sources. Keep the loading screen off the stream there.
+  const hidden = !meetup && !error && Boolean(window.obsstudio);
+  useSeeThrough(hidden);
+  if (hidden) return null;
   if (meetup) return <SpectatorContent meetup={meetup} view={view} item={item} stale={stale} />;
   return <div className="standalone"><Brand /><Empty title={error ? 'Meetup unavailable' : 'Loading meetup'}>{error}</Empty><Credit /></div>;
 }

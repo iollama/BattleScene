@@ -31,7 +31,8 @@ function ScreenDialog({ meetup, screen, act, close }) {
       try {
         await act({
           type: 'saveDisplay', screen: screen?.id, name: data.name, layout, division: usesClass ? division : '',
-          rounds: layout === 'bracket' ? rounds : '', spectator: data.spectator === 'on', qr: qrData(data),
+          rounds: layout === 'bracket' ? rounds : '', spectator: data.spectator === 'on',
+          qr: layout === 'stream' ? screen?.qr : qrData(data),
         }, 'Display settings saved');
         close();
       } catch (error) {
@@ -48,6 +49,8 @@ function ScreenDialog({ meetup, screen, act, close }) {
       {usesClass && <Field label="Weight class"><select value={division} onChange={event => { setDivision(event.target.value); setRounds(''); }} required>
         {meetup.divisions.map(item => <option key={item.id} value={item.id}>{item.name} · {item.arena}</option>)}
       </select></Field>}
+      {layout === 'stream' && <small className="dialog-description">A thin bar to lay over a video stream. In OBS, add a Browser source
+        with this display’s link, 1050 wide and 112 high. Everything around the bar is transparent.</small>}
       {layout === 'bracket' && current && <Field label="Bracket focus"><select value={rounds} onChange={event => setRounds(event.target.value)}>
         <option value="">All rounds</option>
         {groupRounds(current).map(round => <option value={round.key} key={round.key}>
@@ -62,8 +65,10 @@ function ScreenDialog({ meetup, screen, act, close }) {
         </label>
         <small className="dialog-description" id="spectator-display-help">Use this display for the meetup’s public link.</small>
       </div>
-      <div className="form-divider"><QrCode size={18} /> QR override</div>
-      <QrFields value={screen?.qr} />
+      {layout !== 'stream' && <>
+        <div className="form-divider"><QrCode size={18} /> QR override</div>
+        <QrFields value={screen?.qr} />
+      </>}
       <Issue>{issue}</Issue>
       <div className="actions">
         <button className="button primary" disabled={busy}

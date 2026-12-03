@@ -15,7 +15,7 @@ If you run a robot combat club or meetup, this README walks you through getting 
 - **Weight classes, each with its own arena.** Run several classes and arenas in parallel on the same day.
 - **Three bracket formats:** single elimination, double elimination, and *Rounds (2 losses out)*. Teammates are kept apart in the opening battles.
 - **Event-day tools:** a check-in desk, a battle queue with holds and reordering, battle timers, last calls with forfeits, and withdrawals.
-- **Venue displays and spectator links:** up to 10 TV displays per meetup (Ringmaster view, All ladders, a single arena, In battle), a public link and QR code for spectators' phones, and your own logo and colors.
+- **Venue displays and spectator links:** up to 10 TV displays per meetup (Ringmaster view, All ladders, a single arena, In battle), a thin overlay for OBS video streams, a public link and QR code for spectators' phones, and your own logo and colors.
 - **Team self-registration:** a secret link or QR code, Google sign-in, robot photos and weapon types, and a garage that remembers each team's robots for the next meetup.
 - **English and Hebrew** spectator displays (right-to-left aware).
 - **A staff team:** add managers by their Google address. Every change is recorded in an activity log.

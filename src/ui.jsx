@@ -131,7 +131,8 @@ export function Empty({ title, children, action }) {
     {children && <p>{children}</p>}{action}</div>;
 }
 
-export function Countdown({ timer, className = '', dial = false }) {
+// `dial` puts the clock in a gear ring; `line` puts a thin line of the time left under it.
+export function Countdown({ timer, className = '', dial = false, line = false }) {
   const t = useT();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -149,10 +150,15 @@ export function Countdown({ timer, className = '', dial = false }) {
     {remaining === 0 ? <span className="timer-state">{t('timeUp')}</span>
       : timer.startedAt == null ? <span className="timer-state">{t('statusPaused')}</span> : null}
   </>;
-  if (!dial) return <div className={'timer ' + className}>{face}</div>;
+  if (!dial && !line) return <div className={'timer ' + className}>{face}</div>;
   const running = timer.startedAt != null && remaining > 0;
-  return <div className={'timer dial-timer ' + (running ? 'running ' : remaining ? 'paused ' : 'expired ') + className}>
-    <GearDial progress={timer.duration ? left / timer.duration : 1} running={running}>{face}</GearDial>
+  const state = running ? 'running ' : remaining ? 'paused ' : 'expired ';
+  const progress = timer.duration ? left / timer.duration : 1;
+  if (line) return <div className={'timer line-timer ' + state + className}>
+    {face}<i className="timer-line" style={{ '--left': Math.min(1, progress) }} />
+  </div>;
+  return <div className={'timer dial-timer ' + state + className}>
+    <GearDial progress={progress} running={running}>{face}</GearDial>
   </div>;
 }
 
